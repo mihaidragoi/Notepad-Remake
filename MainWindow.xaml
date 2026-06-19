@@ -1,0 +1,129 @@
+﻿<Window x:Class="Notepad__.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Notepad__"
+        mc:Ignorable="d"
+        Title="✍ Notepad++ ✍" Height="450" Width="800"
+        >
+    
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="Bisque">
+            <MenuItem Header="File">
+                <MenuItem Header="New" Command="{Binding NewFileCommand}"/>
+                <MenuItem Header="Open" Command="{Binding OpenFileCommand}"/>
+                <MenuItem Header="Save" Command="{Binding SaveFileCommand}"/>
+                <MenuItem Header="Save As" Command="{Binding SaveAsFileCommand}"/>
+                <MenuItem Header="Close all files" Command="{Binding CloseAllFilesCommand}"/>
+                <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+
+            <MenuItem Header="Search">
+                <MenuItem Header="Find" Command="{Binding FindCommand}"/>
+                <MenuItem Header="Replace" Command="{Binding ReplaceCommand}"/>
+                <MenuItem Header="Replace all" Command="{Binding ReplaceAllCommand}"/>
+                <Separator/>
+                <MenuItem Header="All tabs" IsCheckable="True" IsChecked="{Binding SearchInAllTabs, Mode=TwoWay}"/>
+                
+            </MenuItem>
+
+            <MenuItem Header="View">
+                <MenuItem Header="Standard" Command="{Binding StandardCommand}"/>
+                <MenuItem Header="Folder Explorer" Command="{Binding FileExplorerCommand}"/>
+            </MenuItem>
+
+            <MenuItem Header="Help">
+                <MenuItem Header="About" Click="AboutCommand"/>
+            </MenuItem>
+        </Menu>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding ExplorerColumnWidth}"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TreeView Grid.Column="0" 
+                      ItemsSource="{Binding RootDirectories}" 
+                      x:Name="FolderTreeView"
+                      Visibility="{Binding IsExplorerVisible, Converter={StaticResource BoolToVis}}"
+                      TreeViewItem.Expanded="FolderExpanded"
+                      MouseDoubleClick="FolderMouseDoubleClick">
+                <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                        <StackPanel Orientation="Horizontal" Tag="{Binding ElementName=FolderTreeView}">
+                            <StackPanel.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="New File" 
+                              Command="{Binding PlacementTarget.Tag.DataContext.NewFileInFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" 
+                              CommandParameter="{Binding}"/>
+                                    <MenuItem Header="Copy Path" 
+                              Command="{Binding PlacementTarget.Tag.DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" 
+                              CommandParameter="{Binding}"/>
+                                    <MenuItem Header="Copy Folder" 
+                              Command="{Binding PlacementTarget.Tag.DataContext.CopyFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" 
+                              CommandParameter="{Binding}"/>
+                                    <MenuItem Header="Paste Folder" 
+                              Command="{Binding PlacementTarget.Tag.DataContext.PasteFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" 
+                              CommandParameter="{Binding}"/>
+                                </ContextMenu>
+                            </StackPanel.ContextMenu>
+
+                            <TextBlock Text="📄 " Visibility="{Binding IsFile, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="📁 " Visibility="{Binding IsFile, Converter={StaticResource BoolToVis}, ConverterParameter=Inverse}"/>
+                            <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
+
+            <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Stretch" Background="LightGray"
+                          Visibility="{Binding IsExplorerVisible, Converter={StaticResource BoolToVis}}"/>
+
+            <TabControl Grid.Column="2" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}" x:Name="MyTabControl">
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TabText" Text="{Binding FileName}" Margin="0,0,5,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="Black"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSaved}" Value="False">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <Button Content="x" 
+                    Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=TabControl}}" 
+                    CommandParameter="{Binding}"
+                    Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate>
+                        <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged}" 
+                                 AcceptsReturn="True" 
+                                 VerticalScrollBarVisibility="Auto" />
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>
